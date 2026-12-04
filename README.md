@@ -1,2 +1,2 @@
 # MonoVocales
-Lector de vocales, orientado hacia calculo vectorial
+Sistema de lectura de vocales mediante señas LMS, orientado hacia calculo vectorial
