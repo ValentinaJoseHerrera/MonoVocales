@@ -1,0 +1,8 @@
+{
+    "distancia_maxima_cm": 70,
+    "medida_referencia": "distancia en pixeles entre muneca y nudillo del dedo medio",
+    "ancho_referencia_px": 110.86,
+    "distancia_referencia_cm": 70.0,
+    "limite_lectura_cm": 70.0,
+    "nota": "Referencia aproximada heredada del proyecto: 110.86 px corresponden a 70 cm estimados. La regla lateral muestra una estimacion, no una medicion fisica exacta."
+}

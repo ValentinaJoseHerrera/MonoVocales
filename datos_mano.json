@@ -1,0 +1,5 @@
+{
+    "detecciones_necesarias": 5,
+    "max_desplazamiento": 0.2,
+    "numero_maximo_manos": 2
+}
