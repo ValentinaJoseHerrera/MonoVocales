@@ -41,15 +41,12 @@ if os.path.exists(archivo_distancia):
     except (ValueError, TypeError, KeyError, json.JSONDecodeError):
         ancho_referencia_px = None
 
-# ------------------------------------------------------------
-# MEDIAPIPE
-# ------------------------------------------------------------
+# Aqui se utiliza la libreria de MEDIAPIPE
 
 BaseOptions = mp.tasks.BaseOptions
 HandLandmarker = mp.tasks.vision.HandLandmarker
 HandLandmarkerOptions = mp.tasks.vision.HandLandmarkerOptions
 RunningMode = mp.tasks.vision.RunningMode
-
 
 # Conexiones anatomicas oficiales del modelo de 21 puntos de MediaPipe.
 CONEXIONES_MANO = (
@@ -76,9 +73,8 @@ PUNTAS_DEDOS = (
     ("Menique", 20),
 )
 
-
 def dibujar_esqueleto_mano(frame, landmarks):
-    """Dibuja los 21 puntos y sus conexiones sin mezclar dedos."""
+    #Dibuja los 21 puntos y sus conexiones sin mezclar dedos.
     alto, ancho = frame.shape[:2]
     puntos_px = [
         (int(p.x * ancho), int(p.y * alto))
@@ -102,7 +98,6 @@ def dibujar_esqueleto_mano(frame, landmarks):
         radio = 5 if i in (0, 4, 8, 12, 16, 20) else 3
         cv2.circle(frame, punto, radio, (30, 245, 120), -1, cv2.LINE_AA)
         cv2.circle(frame, punto, radio + 1, (20, 35, 25), 1, cv2.LINE_AA)
-
 
 def normalizar_puntos(puntos):
     origen = puntos[0]
@@ -130,7 +125,6 @@ def normalizar_puntos(puntos):
 
     return normalizados
 
-
 def distancia_pose(actual, muestra):
     suma = 0
     for i in range(21):
@@ -140,9 +134,8 @@ def distancia_pose(actual, muestra):
         suma += math.sqrt(dx ** 2 + dy ** 2 + dz ** 2)
     return suma / 21
 
-
 def esqueleto_valido(puntos):
-    """Comprueba que los 21 landmarks formen una mano completa y coherente."""
+    # Se comprueba que los 21 landmarks formen una mano completa y coherente.
     if len(puntos) != 21:
         return False
     for x, y, z in puntos:
@@ -162,9 +155,8 @@ def esqueleto_valido(puntos):
             return False
     return True
 
-
 def reconocer_vocal(puntos):
-    """Solo devuelve una vocal cuando la pose coincide claramente con una clase."""
+    # Solo devuelve una vocal cuando la pose coincide claramente con una clase.
     mejores = {}
     for vocal, muestras in datos.items():
         if not muestras:
@@ -186,17 +178,12 @@ def reconocer_vocal(puntos):
         return None, mejor_distancia, margen
     return mejor_vocal, mejor_distancia, margen
 
-
-# ------------------------------------------------------------
-# CALIBRACION Y COORDENADAS 3D
-# ------------------------------------------------------------
-
+# La calibracion y coordenadas 3D
 def medir_referencia_px(puntos, ancho, alto):
-    """Distancia en pixeles entre muñeca (0) y nudillo medio (9)."""
+    # La distancia en pixeles entre muñeca (0) y nudillo medio (9).
     x0, y0 = puntos[0][0] * ancho, puntos[0][1] * alto
     x9, y9 = puntos[9][0] * ancho, puntos[9][1] * alto
     return math.hypot(x9 - x0, y9 - y0)
-
 
 def calcular_distancia_cm(puntos, ancho, alto):
     if ancho_referencia_px is None or ancho_referencia_px <= 0:
@@ -205,19 +192,16 @@ def calcular_distancia_cm(puntos, ancho, alto):
     ancho_actual = medir_referencia_px(puntos, ancho, alto)
     if ancho_actual <= 0:
         return None
-
     # Modelo de camara estenopeica: el tamaño aparente disminuye
     # aproximadamente en proporcion inversa a la distancia.
     return (ancho_referencia_px * distancia_referencia_cm) / ancho_actual
 
-
 def calcular_posicion_3d(puntos, distancia_cm, ancho, alto):
-    """
-    Posicion aproximada respecto al centro de la camara.
-    X: derecha, Y: arriba, Z: profundidad; unidades en centimetros.
-    Se usa el centro de la palma (landmarks 0, 5, 9, 13 y 17).
-    La focal se aproxima suponiendo un campo visual horizontal de 60 grados.
-    """
+    #Es la posicion aproximada respecto al centro de la camara.
+    # X: derecha, Y: arriba, Z: profundidad; unidades en centimetros.
+    # Se usa el centro de la palma (landmarks 0, 5, 9, 13 y 17).
+    # La focal se aproxima suponiendo un campo visual horizontal de 60 grados.
+
     ids = (0, 5, 9, 13, 17)
     u = sum(puntos[i][0] * ancho for i in ids) / len(ids)
     v = sum(puntos[i][1] * alto for i in ids) / len(ids)
@@ -232,18 +216,14 @@ def calcular_posicion_3d(puntos, distancia_cm, ancho, alto):
     z = distancia_cm
     return [x, y, z]
 
-
 def restar_vectores(a, b):
     return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
-
 
 def multiplicar_vector(vector, factor):
     return [componente * factor for componente in vector]
 
-
 def magnitud(vector):
     return math.sqrt(sum(componente ** 2 for componente in vector))
-
 
 def suavizar(anterior, actual, factor=0.35):
     if anterior is None:
@@ -253,15 +233,13 @@ def suavizar(anterior, actual, factor=0.35):
         for i in range(3)
     ]
 
-
 def suavizar_escalar(anterior, actual, factor=0.12):
     if anterior is None:
         return actual
     return anterior * (1.0 - factor) + actual * factor
 
-
 def estabilizar_posicion(anterior, actual):
-    """Suavizado ligero para quitar vibracion sin retrasar el movimiento."""
+    # Suavizado ligero para quitar vibracion sin retrasar el movimiento.
     filtrada = suavizar(anterior, actual, 0.68)
     if anterior is not None:
         for i in range(3):
@@ -269,9 +247,8 @@ def estabilizar_posicion(anterior, actual):
                 filtrada[i] = anterior[i]
     return filtrada
 
-
 def calcular_posicion_punta_3d(punto, distancia_cm, ancho, alto):
-    """Proyecta la punta de un dedo a coordenadas de camara aproximadas (cm)."""
+    # Proyecta la punta de un dedo a coordenadas de camara aproximadas (cm).
     campo_visual_x = math.radians(60.0)
     fx = ancho / (2.0 * math.tan(campo_visual_x / 2.0))
     campo_visual_y = 2.0 * math.atan(
@@ -283,9 +260,8 @@ def calcular_posicion_punta_3d(punto, distancia_cm, ancho, alto):
     y = ((alto / 2.0 - float(punto[1]) * alto) * z) / fy
     return [x, y, z]
 
-
 def interpretar_direccion(vector, tolerancia=0.05):
-    """Traduce los signos de XYZ a una direccion comprensible."""
+    # Traduce los signos de XYZ a una direccion comprensible.
     x, y, z = vector
     partes = []
     if x > tolerancia:
@@ -302,9 +278,8 @@ def interpretar_direccion(vector, tolerancia=0.05):
         partes.append("acerca")
     return "/".join(partes) if partes else "reposo"
 
-
 def dibujar_tablas_vectores_dedos(frame, datos_dedos):
-    """Tres tablas P/V/A, cada una con los cinco dedos y su direccion."""
+    #Tres tablas P/V/A, cada una con los cinco dedos y su direccion.
     alto, ancho = frame.shape[:2]
     margen = 14
     y0 = alto - 292
@@ -318,17 +293,14 @@ def dibujar_tablas_vectores_dedos(frame, datos_dedos):
                   (18, 25, 38), -1)
     cv2.addWeighted(fondo, 0.94, frame, 0.06, 0, frame)
 
-    tarjetas = [
-        ("P  POSICION", "r_f(t) = (x_f(t), y_f(t), z_f(t))", "P", (235, 150, 75), "cm"),
+    tarjetas = [("P  POSICION", "r_f(t) = (x_f(t), y_f(t), z_f(t))", "P", (235, 150, 75), "cm"),
         ("V  VELOCIDAD", "v_f(t) ~= [r_f(t)-r_f(t-dt)] / dt", "V", (40, 175, 245), "cm/s"),
-        ("A  ACELERACION", "a_f(t) ~= [v_f(t)-v_f(t-dt)] / dt", "A", (205, 105, 220), "cm/s2"),
-    ]
+        ("A  ACELERACION", "a_f(t) ~= [v_f(t)-v_f(t-dt)] / dt", "A", (205, 105, 220), "cm/s2"),]
     separacion = 9
     tarjeta_w = (ancho_panel - separacion * 2) // 3
-    colores = {
-        "Pulgar": (0, 180, 255), "Indice": (0, 220, 0),
-        "Medio": (255, 180, 0), "Anular": (255, 0, 180),
-        "Menique": (180, 80, 255),
+    colores = { 
+        "Pulgar": (0, 180, 255), "Indice": (0, 220, 0), "Medio": (255, 180, 0), 
+        "Anular": (255, 0, 180), "Menique": (180, 80, 255),
     }
 
     for n, (titulo, ecuacion, clave, color, unidad) in enumerate(tarjetas):
@@ -378,9 +350,8 @@ def dibujar_tablas_vectores_dedos(frame, datos_dedos):
     cv2.putText(frame, nota, (margen + 8, y0 + alto_panel - 8),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.29, (210, 220, 232), 1, cv2.LINE_AA)
 
-
 def dibujar_grafica_3d(frame, posicion, velocidad, aceleracion, trayectoria=None):
-    """Representa P, V y A como vectores 3D en proyeccion isometrica."""
+    #Representa P, V y A como vectores 3D en proyeccion isometrica.
     alto_frame, ancho_frame = frame.shape[:2]
     w, h = 570, 286
     x0, y0 = ancho_frame - w - 16, 105
@@ -460,7 +431,7 @@ def dibujar_grafica_3d(frame, posicion, velocidad, aceleracion, trayectoria=None
 
 def dibujar_regla_distancia(frame, distancia_cm, referencia_cm=70.0,
                             x0=None, y0=None, ancho=340, alto=88):
-    """Escala de distancia compacta, integrada con el panel azul noche/cian."""
+    # Escala de distancia compacta, integrada con el panel azul noche.
     alto_frame, ancho_frame = frame.shape[:2]
     w, h = ancho, alto
     if x0 is None:
@@ -513,27 +484,22 @@ def dibujar_regla_distancia(frame, distancia_cm, referencia_cm=70.0,
         cv2.circle(frame, (x_actual, y), 5, (90, 220, 225), -1, cv2.LINE_AA)
         cv2.circle(frame, (x_actual, y), 8, (225, 245, 245), 1, cv2.LINE_AA)
 
-
-# ------------------------------------------------------------
 # INTERFAZ INTEGRADA: CAMARA + VOCAL + MOVIMIENTO + CALCULO VECTORIAL
-# ------------------------------------------------------------
 
 def texto_panel(img, texto, xy, escala=0.48, color=(230, 235, 242), grosor=1):
     cv2.putText(img, str(texto), xy, cv2.FONT_HERSHEY_SIMPLEX,
                 escala, color, grosor, cv2.LINE_AA)
 
-
 def proyectar_vector_3d(vector, centro, escala):
-    """Proyeccion isometrica sencilla: X derecha, Y arriba, Z profundidad."""
+    # Proyeccion isometrica sencilla: X derecha, Y arriba, Z profundidad.
     vx, vy, vz = vector
     cx, cy = centro
     px = (vx - vz) * 0.707 * escala
     py = (-vy + (vx + vz) * 0.354) * escala
     return (int(cx + px), int(cy + py))
 
-
 def dibujar_graficas_vectores(lienzo, x0, y0, x1, y1, registro):
-    """Dibuja P, V y A como vectores XYZ reales en perspectiva isometrica."""
+    # Dibuja P, V y A como vectores XYZ reales en perspectiva isometrica.
     fondo = (32, 22, 17)
     tarjeta = (48, 35, 27)
     borde = (78, 98, 120)
@@ -618,12 +584,10 @@ def dibujar_graficas_vectores(lienzo, x0, y0, x1, y1, registro):
         texto_panel(lienzo, "|{}| = {:.2f} {}".format(clave.lower(), norma, unidad),
                     (px + 9, py + 229), 0.41, color, 2)
 
-
-
 def dibujar_dashboard(frame_camara, vocal, estado_seleccion, estado_movimiento,
                       distancia_cm, rapidez, dedo_activo, modo_analisis,
                       datos_vectores, direccion_movimiento, trayectoria_indice=None):
-    """Panel integrado con grafica espacial, datos vectoriales y ecuaciones."""
+    # Panel integrado con grafica espacial, datos vectoriales y ecuaciones.
     W, H = 1600, 900
     cabecera = 68
     izquierda = 1000
@@ -724,10 +688,7 @@ def dibujar_dashboard(frame_camara, vocal, estado_seleccion, estado_movimiento,
                     (x0 + 18, 872), 0.28, (180, 200, 220), 1)
     return lienzo
 
-
-# ------------------------------------------------------------
 # CONFIGURACION DEL SELECTOR Y DETECTOR
-# ------------------------------------------------------------
 
 with open("datos_mano.json", "r", encoding="utf-8") as archivo:
     config_mano = json.load(archivo)
@@ -788,7 +749,6 @@ distancia_suavizada = None
 trayectoria_indice = deque(maxlen=90)
 historial_vectores = deque(maxlen=75)
 modo_analisis = "indice"
-
 
 try:
     while True:
