@@ -69,7 +69,11 @@ Estos datos permiten estudiar la configuración y el movimiento de la mano duran
 
 En esta sección se presentan capturas de pantalla de la aplicación durante su ejecución.
 
-![Interfaz de MonoVocales](Capturas/interfaz.png)
+![Interfaz de MonoVocales](Capturas/interfazA.png)
+![Interfaz de MonoVocales](Capturas/interfazE.png)
+![Interfaz de MonoVocales](Capturas/interfazI.png)
+![Interfaz de MonoVocales](Capturas/interfazO.png)
+![Interfaz de MonoVocales](Capturas/interfazU.png)
 
 ## Documentación
 
