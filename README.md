@@ -1,5 +1,4 @@
 # MonoVocales
-# MonoVocales
 
 **Sistema de reconocimiento de vocales mediante señas de Lengua de Señas Mexicana (LSM).**
 
