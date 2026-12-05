@@ -51,6 +51,11 @@ Para instalarlas, ejecutar:
 ```bash
 pip install -r requirements.txt
 ```
+### Instalación y ejecución
+
+- Descargar los archivos.
+- Verificar que los archivos: MonoVocales, datos_distancia, datos_mano, datos_vocales, hand_landmarker y seleccionar_mano dentro de la misma carpeta.
+- Instalar las librerias indicadas.
 
 ## Fundamento matemático
 
