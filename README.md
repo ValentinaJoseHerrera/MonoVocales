@@ -44,12 +44,17 @@ Para ejecutar el proyecto se necesita:
 ### Bibliotecas necesarias
 
 Las dependencias de Python se encuentran en `requirements.txt`.
-
-Para instalarlas, ejecutar:
+Para instalarlas tienes que:
+- Abre la carpeta MonoVocales.
+- Haz clic derecho en un espacio vacío.
+- Selecciona Abrir en Terminal.
+- Despues coloca
 
 ```bash
 pip install -r requirements.txt
 ```
+Y listo, las librerias necesarias, las cuales no estan integradas en python se descargaran.
+
 ### Instalación y ejecución
 
 - Descargar los archivos.
