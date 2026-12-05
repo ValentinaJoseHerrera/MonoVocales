@@ -53,7 +53,7 @@ Para instalarlas tienes que:
 ```bash
 pip install -r requirements.txt
 ```
-Y listo, las librerias necesarias, las cuales no estan integradas en python se descargaran.
+Y listo, las librerias necesarias, las cuales no estan integradas en python, se descargaran.
 
 ### Instalación y ejecución
 
