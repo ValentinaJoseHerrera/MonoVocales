@@ -39,7 +39,7 @@ Para ejecutar el proyecto se necesita:
 - Computadora con Python instalado.
 - Cámara web funcional.
 - Conexión a internet para instalar las dependencias.
-- Archivos del proyecto y modelo de MediaPipe.
+- Archivos del proyecto ubicados dentro de la misma carpeta.
 
 ### Bibliotecas necesarias
 
